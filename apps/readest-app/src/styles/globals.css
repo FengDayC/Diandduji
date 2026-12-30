@@ -1,4 +1,5 @@
 @import 'tailwindcss' source('../');
+@import './companion.css';
 @plugin '@tailwindcss/typography';
 @plugin 'daisyui' {
   themes:

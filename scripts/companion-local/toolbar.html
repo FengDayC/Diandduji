@@ -1,0 +1,38 @@
+<style>
+  .companion-layer { --safe-area-inset-top:48px; --safe-area-inset-bottom:48px }
+  #ddj { display:flex; align-items:center; gap:12px; font:14px/1.5 system-ui,sans-serif }
+  #ddj b { font-weight:650; letter-spacing:.05em }
+  #ddj-status { font-size:12px; color:GrayText }
+  #ddj button { font:inherit; border:1px solid #80808060; padding:5px 13px;
+    cursor:pointer; border-radius:18px; color:CanvasText }
+  #ddj #ddj-share { background:#285e52; color:white; border-color:transparent }
+  #ddj #ddj-share[data-sharing] { background:#a43b33 }
+  #ddj button:disabled { opacity:.6; cursor:default }
+  #ddj-notice { max-width:min(390px, 82vw); border:1px solid #80808050;
+    border-radius:18px; padding:22px; font:15px/1.65 system-ui,sans-serif }
+  #ddj-notice::backdrop { background:#12292466 }
+  #ddj-notice strong { font-size:18px }
+  #ddj-notice form { display:flex; justify-content:flex-end; gap:10px }
+  #ddj-notice button { padding:7px 18px }
+  #ddj-notice #ddj-allow { color:white; background:#285e52 }
+  @media (max-width:680px) {
+    #ddj-status { display:none }
+    #ddj { gap:6px; font-size:13px }
+    #ddj button { padding:6px 10px }
+  }
+</style>
+<div id="ddj" lang="zh-CN">
+  <b>点读姬</b>
+  <span id="ddj-status" role="status">本机试读 · 未共享</span>
+  <button id="ddj-book">换书</button>
+  <button id="ddj-share">开始共享</button>
+  <dialog id="ddj-notice" aria-labelledby="ddj-title">
+    <strong id="ddj-title">允许本机陪读？</strong>
+    <p>共享期间，此 Windows 账户下的本地程序可读取书名、章节、当前页文字和选区，并临时圈画。最长 60 分钟，换书即结束。</p>
+    <p>试读器不会上传书籍。让白龙娘查看时，工具返回的文字会进入当前对话。</p>
+    <form method="dialog">
+      <button value="cancel" autofocus>取消</button>
+      <button value="allow" id="ddj-allow">允许本机陪读</button>
+    </form>
+  </dialog>
+</div>

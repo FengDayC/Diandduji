@@ -25,6 +25,10 @@
 
 ## Running with Docker/Podman Compose
 
+For the optional Diandduji live reading interface, see the
+[HTTPS deployment and MCP guide](../apps/readest-app/docs/companion.md).
+That profile builds this fork and binds upstream ports to loopback.
+
 ### 1. setup .env
 
 ```bash

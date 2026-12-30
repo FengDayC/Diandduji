@@ -1,0 +1,85 @@
+.companion-layer {
+  position: fixed;
+  inset: var(--safe-area-inset-top, env(safe-area-inset-top, 0px))
+    var(--safe-area-inset-right, env(safe-area-inset-right, 0px))
+    var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))
+    var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  z-index: 10;
+  pointer-events: none;
+}
+
+.companion-bubble {
+  position: absolute;
+  box-sizing: border-box;
+  width: max-content;
+  color: var(--color-base-content, CanvasText);
+  background: var(--color-base-100, Canvas);
+  border: 1px solid #e45137;
+  border-radius: 15px;
+  box-shadow: 0 4px 18px rgb(26 20 15 / 16%);
+  pointer-events: auto;
+}
+
+.companion-bubble::before {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  left: var(--tip);
+  top: 0;
+  background: inherit;
+  border: inherit;
+  border-width: 1px 0 0 1px;
+  transform: translate(-50%, -55%) rotate(45deg);
+  pointer-events: none;
+}
+
+.companion-bubble[data-side='above']::before {
+  top: 100%;
+  transform: translate(-50%, -45%) rotate(225deg);
+}
+
+.companion-bubble[data-side='right']::before {
+  left: 0;
+  top: var(--tip);
+  transform: translate(-55%, -50%) rotate(-45deg);
+}
+
+.companion-bubble[data-side='left']::before {
+  left: 100%;
+  top: var(--tip);
+  transform: translate(-45%, -50%) rotate(135deg);
+}
+
+.companion-bubble button {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  padding: 10px 15px;
+  padding-inline-end: 36px;
+  font: 500 15px/1.6 system-ui, sans-serif;
+  text-align: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  overscroll-behavior: contain;
+  cursor: pointer;
+}
+
+.companion-bubble button::after {
+  content: '×';
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 8px;
+  font: 18px/24px system-ui, sans-serif;
+  opacity: 0.65;
+}
+
+[data-eink='true'] .companion-bubble {
+  box-shadow: none;
+  border-color: currentColor;
+}

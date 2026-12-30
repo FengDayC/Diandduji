@@ -181,6 +181,19 @@ describe('ViewMenu fullscreen', () => {
   });
 });
 
+it('only offers agent access when enabled and closes the menu before opening the dialog', () => {
+  const close = vi.fn();
+  const open = vi.fn();
+  const { rerender, unmount } = render(<ViewMenu bookKey='book-1' />);
+  expect(screen.queryByRole('menuitem', { name: 'Reading companion' })).toBeNull();
+  rerender(<ViewMenu bookKey='book-1' setIsDropdownOpen={close} onShowCompanion={open} />);
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Reading companion' }));
+  expect(close).toHaveBeenCalledWith(false);
+  expect(open).toHaveBeenCalledOnce();
+  expect(close).toHaveBeenCalledBefore(open);
+  unmount();
+});
+
 describe('ViewMenu right-to-left pages toggle', () => {
   beforeEach(() => {
     vi.clearAllMocks();

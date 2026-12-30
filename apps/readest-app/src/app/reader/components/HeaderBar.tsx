@@ -25,6 +25,8 @@ import { getHighlightColorHex } from '../utils/annotatorUtil';
 import { annotationToolQuickActions } from './annotator/AnnotationTools';
 import { AnnotationToolType } from '@/types/annotator';
 import { saveViewSettings } from '@/helpers/settings';
+import { isWebAppPlatform } from '@/services/environment';
+import { isSelfHosted } from '@/utils/access';
 import { getHeaderTriggerHeight, getHorizontalInsetStyle } from '@/utils/insets';
 import { getBookDataAttributes } from '@/utils/book';
 import { eventDispatcher } from '@/utils/event';
@@ -44,6 +46,8 @@ import TranslationToggler from './TranslationToggler';
 import DuoBookModeToggler from './DuoBookModeToggler';
 import ViewMenu from './ViewMenu';
 import SyncInfoDialog from './SyncInfoDialog';
+
+const CompanionControl = React.lazy(() => import('./CompanionControl'));
 
 interface HeaderBarProps {
   bookKey: string;
@@ -86,6 +90,8 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
   const { isDarkMode, systemUIVisible, statusBarHeight, isIPhoneDuo, navigationBarInsets } =
     useThemeStore();
   const isSideBarVisible = useSidebarStore((s) => s.isSideBarVisible);
+  const isCurrentBook = useSidebarStore((s) => s.sideBarBookKey === bookKey);
+  const setSideBarBookKey = useSidebarStore((s) => s.setSideBarBookKey);
   const getIsSideBarVisible = useSidebarStore((s) => s.getIsSideBarVisible);
   const isNotebookVisible = useNotebookStore((s) => s.isNotebookVisible);
   const getIsNotebookVisible = useNotebookStore((s) => s.getIsNotebookVisible);
@@ -114,8 +120,15 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMetaHashDialogOpen, setIsMetaHashDialogOpen] = useState(false);
+  // Load on first use. Closing the dialog leaves an active session and its stop button mounted.
+  const [companionOpen, setCompanionOpen] = useState<boolean>();
   const [headerWidth, setHeaderWidth] = useState(0);
   const view = getView(bookKey);
+  const canShare = isWebAppPlatform() && isSelfHosted();
+  const showCompanion = () => {
+    setSideBarBookKey(bookKey);
+    setCompanionOpen(true);
+  };
   const iconSize18 = useResponsiveSize(18);
 
   const annotationHovered = useAnnotationHovered(view);
@@ -428,6 +441,7 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
                 <ViewMenu
                   bookKey={bookKey}
                   onShowMetaHashDialog={() => setIsMetaHashDialogOpen(true)}
+                  onShowCompanion={canShare && view ? showCompanion : undefined}
                 />
               </Dropdown>
               {isMetaHashDialogOpen && (
@@ -457,6 +471,23 @@ const HeaderBar: React.FC<HeaderBarProps> = ({
           </>
         )}
       </div>
+      {canShare && isCurrentBook && view && companionOpen !== undefined && (
+        <React.Suspense fallback={null}>
+          <CompanionControl
+            bookKey={bookKey}
+            title={bookTitle}
+            view={view}
+            isOpen={companionOpen}
+            onClose={() => setCompanionOpen(false)}
+            style={{
+              top:
+                Math.max(insets.top, systemUIVisible ? statusBarHeight : 0) +
+                (isHeaderVisible ? 48 : 4),
+              insetInlineEnd: (uiRtl ? insets.left : insets.right) + 8,
+            }}
+          />
+        </React.Suspense>
+      )}
     </div>
   );
 };

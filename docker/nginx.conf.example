@@ -12,7 +12,9 @@ server {
     listen 80;
     listen [::]:80;
     server_name your-domain.com;
-    return 301 https://$host$request_uri;
+    # Never redirect an authenticated MCP call from plaintext HTTP.
+    location = /api/companion { return 403; }
+    location / { return 301 https://$host$request_uri; }
 }
 
 server {
@@ -24,6 +26,21 @@ server {
 
     ssl_certificate     /etc/letsencrypt/live/your-domain.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/your-domain.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    # Live reading MCP. Keep the app port private and overwrite forwarding
+    # headers here. Do not spool private pages or quotes to proxy temp files.
+    location = /api/companion {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_cache off;
+        client_max_body_size 128k;
+        access_log off;
+    }
 
     # Readest web client. Only small JSON bodies pass through here: book uploads
     # go straight to MinIO with a presigned URL, not through this location.

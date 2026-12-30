@@ -1,5 +1,8 @@
 # MCP server
 
+For explicit, short-lived access to the open page on a self-hosted web reader,
+see [Diandduji live companion](companion.md). Its endpoint and tokens are separate.
+
 AI apps that speak the [Model Context Protocol](https://modelcontextprotocol.io)
 can read a user's library, highlights and notes from Readest Cloud at
 `https://web.readest.com/api/mcp`. It is a route of the web app, so a
