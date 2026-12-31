@@ -226,7 +226,7 @@ function showMessage(view: FoliateView, groups: Element[], text: string, clear: 
     bubble.style.left = start - safe.left + 'px';
     bubble.style.top = offset - safe.top + 'px';
     bubble.style.setProperty('--tip', Math.max(16, tip) + 'px');
-    bubble.dataset.side = side;
+    bubble.dataset['side'] = side;
   };
   const observer = new ResizeObserver(position);
   observer.observe(view.renderer);

@@ -1,0 +1,16 @@
+# Pair with compose.yaml and the image.env shipped in the Actions artifact.
+# Do not layer compose.companion.yaml onto this profile: that one builds locally.
+services:
+  client:
+    image: ${DIANDDUJI_IMAGE:?Load the image and use the bundled image.env}
+    platform: linux/amd64
+    pull_policy: never
+    ports: !override
+      - "127.0.0.1:3000:3000"
+  kong:
+    ports: !override
+      - "127.0.0.1:8000:8000"
+  minio:
+    ports: !override
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
