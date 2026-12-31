@@ -4,9 +4,21 @@
 
 ## 下载与验证
 
-推送到 `build/diandduji-amd64` 分支会触发构建。登录 GitHub，在仓库的 Actions 中打开成功的 **Diandduji Linux x86_64 download** 运行，下载带提交号的 Artifact。若工作流只在构建分支，按分支筛选运行。下载包保留 14 天，过期可以重新运行。
+**正式版**可从 [Releases](https://github.com/FengDayC/Diandduji/releases) 直接下载，无需 GitHub 账号。选择 `diandduji-linux-amd64.zip` 和同名的 `.sha256` 校验文件。GitHub 自动生成的 Source code 压缩包不包含镜像。以下命令在一个空目录里下载首版，升级时请指定对应的标签。
 
-将 ZIP 解压到服务器上的新目录。从解压目录运行以下命令，先核对 Actions 运行摘要中的 SHA-256，再加载镜像。
+```sh
+tag=diandduji-v0.1.0
+base="https://github.com/FengDayC/Diandduji/releases/download/$tag"
+asset=diandduji-linux-amd64.zip
+curl -fSL "$base/$asset.sha256" -o "$asset.sha256" &&
+  curl -fSL "$base/$asset" -o "$asset" &&
+  sha256sum -c "$asset.sha256" &&
+  unzip "$asset"
+```
+
+**测试版**在推送到 `build/diandduji-amd64` 分支时构建。登录 GitHub，在 Actions 中打开成功的 **Diandduji Linux x86_64 download** 运行，下载并解压带提交号的 Artifact。测试包保留 14 天。
+
+从解压目录运行以下命令，确认校验全部通过后再加载镜像。
 
 ```sh
 uname -m  # x86_64
@@ -56,3 +68,16 @@ ddj config --quiet &&
 ```
 
 确认 db 容器已挂载新目录的迁移文件。保留旧镜像和备份用于回退，切勿使用 `down -v` 删除数据卷。重启 Web 容器后，需要重新开启陪读共享。
+
+## 维护者发布新版本
+
+在包含此工作流的构建分支上确认待发布提交，使用尚未发布的 `diandduji-v主版本.次版本.修订号` 标签。例如，下一版可执行以下命令。
+
+```sh
+git switch build/diandduji-amd64
+git log -1 --oneline
+git tag diandduji-v0.1.1
+git push origin refs/tags/diandduji-v0.1.1
+```
+
+只有新版本标签会自动发布。GitHub Actions 先构建并启动镜像，检查运行时配置及陪读鉴权，再发布 ZIP 和校验文件，最后匿名下载复核。使用内置令牌发布可避免触发上游多平台发布流程。无需合并到 `main`，也无需手动创建 Release。

@@ -3,6 +3,7 @@ name: Diandduji Linux x86_64 download
 on:
   push:
     branches: ['build/diandduji-amd64']
+    tags: ['diandduji-v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
 
 permissions:
@@ -10,10 +11,11 @@ permissions:
 
 concurrency:
   group: diandduji-amd64-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
 
 jobs:
   package:
+    if: github.event.deleted != true
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     defaults:
@@ -100,3 +102,63 @@ jobs:
 
       - name: Link the download
         run: echo '[Download deployment kit](${{ steps.kit.outputs.artifact-url }})' >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: package
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      ASSET: diandduji-linux-amd64.zip
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: diandduji-linux-amd64-${{ github.sha }}
+          path: kit
+
+      - name: Package only the tested deployment files
+        shell: bash
+        run: |
+          cd kit
+          sha256sum -c SHA256SUMS
+          zip -0 "../$ASSET" diandduji-linux-amd64.tar.gz deploy.tar.gz DEPLOY-amd64.md SHA256SUMS
+          cd ..
+          sha256sum "$ASSET" | tee "$ASSET.sha256"
+
+      # The built-in token avoids triggering Readest's release:published workflows.
+      - name: Publish the existing version tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
+          base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          {
+            echo "适用于 Linux x86_64，包含点读姬 Web 阅读器、实时陪读接口和配套部署配置。"
+            echo
+            echo "[下载部署包]($base/releases/download/$GITHUB_REF_NAME/$ASSET) · [部署说明]($base/blob/$GITHUB_SHA/docker/DEPLOY-amd64.md)"
+            echo
+            echo "服务端无需编译。首次部署还需拉取数据库、认证服务和对象存储等镜像。"
+            echo
+            echo '~~~'
+            cat "$ASSET.sha256"
+            echo '~~~'
+          } > release.md
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --target "$GITHUB_SHA" --title "点读姬 ${GITHUB_REF_NAME#diandduji-} · Linux x86_64" \
+            --notes-file release.md "$ASSET" "$ASSET.sha256"
+
+      - name: Verify public downloads without credentials
+        shell: bash
+        run: |
+          base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          mkdir public
+          for file in "$ASSET.sha256" "$ASSET"; do
+            curl -q -fsSL --retry 6 --retry-all-errors --max-time 180 \
+              "$base/$file" -o "public/$file"
+          done
+          cmp "$ASSET.sha256" "public/$ASSET.sha256"
+          (cd public && sha256sum -c "$ASSET.sha256")
+          echo "[Download Linux x86_64]($base/$ASSET)" >> "$GITHUB_STEP_SUMMARY"
